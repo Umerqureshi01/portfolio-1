@@ -1,0 +1,567 @@
+
+'use strict';
+
+/* ==========================================
+   UMER QURESHI - SOCIAL E-COMMERCE PORTFOLIO
+========================================== */
+
+
+/* =============== WHATSAPP NUMBER =============== */
+
+// Correct number: +92 348 3024115
+// International format without the plus sign.
+
+const WHATSAPP_NUMBER = '923483024115';
+
+const DEFAULT_MESSAGE =
+  'Hello Umer! I visited your portfolio and would like to discuss your social e-commerce services.';
+
+function whatsappLink(message = DEFAULT_MESSAGE) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+
+/* =============== THEME SWITCHER =============== */
+
+const themeButtons = document.querySelectorAll('[data-theme]');
+
+const allowedThemes = [
+  'glass',
+  'dark',
+  'gold',
+  'ocean',
+  'emerald'
+];
+
+function applyTheme(theme) {
+
+  if (!allowedThemes.includes(theme)) {
+    theme = 'glass';
+  }
+
+  document.documentElement.dataset.theme = theme;
+
+  try {
+    localStorage.setItem('umer-portfolio-theme', theme);
+  } catch (error) {
+    // Website still works if browser storage is unavailable.
+  }
+
+  themeButtons.forEach(button => {
+
+    button.setAttribute(
+      'aria-pressed',
+      String(button.dataset.theme === theme)
+    );
+
+  });
+
+}
+
+
+// Load the saved theme.
+let savedTheme = 'glass';
+
+try {
+  savedTheme =
+    localStorage.getItem('umer-portfolio-theme') || 'glass';
+} catch (error) {
+  savedTheme = 'glass';
+}
+
+applyTheme(savedTheme);
+
+
+// Click theme buttons.
+themeButtons.forEach(button => {
+
+  button.addEventListener('click', () => {
+
+    applyTheme(button.dataset.theme);
+
+  });
+
+});
+
+
+/* =============== MOBILE NAVIGATION =============== */
+
+const burger = document.getElementById('burger');
+const mainNav = document.getElementById('mainNav');
+
+if (burger && mainNav) {
+
+  burger.addEventListener('click', () => {
+
+    const isOpen = mainNav.classList.toggle('open');
+
+    burger.setAttribute(
+      'aria-expanded',
+      String(isOpen)
+    );
+
+    burger.setAttribute(
+      'aria-label',
+      isOpen ? 'Close menu' : 'Open menu'
+    );
+
+    // Update the menu icon.
+    const icon = burger.querySelector('i');
+
+    if (icon) {
+      icon.setAttribute(
+        'data-lucide',
+        isOpen ? 'x' : 'menu'
+      );
+
+      refreshIcons();
+    }
+
+  });
+
+
+  // Close the menu after selecting a section.
+  mainNav.querySelectorAll('a').forEach(link => {
+
+    link.addEventListener('click', () => {
+
+      mainNav.classList.remove('open');
+
+      burger.setAttribute('aria-expanded', 'false');
+      burger.setAttribute('aria-label', 'Open menu');
+
+      const icon = burger.querySelector('i');
+
+      if (icon) {
+        icon.setAttribute('data-lucide', 'menu');
+        refreshIcons();
+      }
+
+    });
+
+  });
+
+}
+
+
+/* =============== PROJECT FILTERS =============== */
+
+const filterButtons = document.querySelectorAll('[data-filter]');
+const projectCards = document.querySelectorAll('[data-category]');
+
+filterButtons.forEach(button => {
+
+  button.addEventListener('click', () => {
+
+    const selectedFilter = button.dataset.filter;
+
+    // Change selected filter appearance.
+    filterButtons.forEach(item => {
+
+      item.setAttribute(
+        'aria-pressed',
+        String(item === button)
+      );
+
+    });
+
+    // Show matching projects.
+    projectCards.forEach(card => {
+
+      const category = card.dataset.category;
+
+      const shouldShow =
+        selectedFilter === 'all' ||
+        category === selectedFilter;
+
+      card.classList.toggle('hide', !shouldShow);
+
+    });
+
+  });
+
+});
+
+
+/* =============== PROJECT DETAILS POPUP =============== */
+
+const detailDialog = document.getElementById('detailDialog');
+const dialogBody = document.getElementById('dialogBody');
+const dialogClose = document.getElementById('dialogClose');
+
+
+// Escape user-provided text before displaying it in HTML.
+function escapeHTML(value) {
+
+  return String(value).replace(/[&<>"']/g, character => {
+
+    const entities = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    };
+
+    return entities[character];
+
+  });
+
+}
+
+
+function showProjectDetails(title, description) {
+
+  if (!detailDialog || !dialogBody) return;
+
+  dialogBody.innerHTML = `
+
+    <span class="project-label">
+      SOCIAL E-COMMERCE PROJECT
+    </span>
+
+    <h3>${escapeHTML(title)}</h3>
+
+    <p>${escapeHTML(description)}</p>
+
+    <div class="acts">
+
+      <a
+        class="btn wa"
+        href="${whatsappLink(
+          `Hello Umer! I would like to discuss the ${title} project concept.`
+        )}"
+        target="_blank"
+        rel="noopener">
+
+        <i data-lucide="message-circle"></i>
+        Discuss on WhatsApp
+
+      </a>
+
+    </div>
+
+  `;
+
+
+  refreshIcons();
+
+
+  if (typeof detailDialog.showModal === 'function') {
+    detailDialog.showModal();
+  } else {
+    detailDialog.setAttribute('open', '');
+  }
+
+}
+
+
+// Handle project detail buttons.
+document.addEventListener('click', event => {
+
+  const projectButton =
+    event.target.closest('.project-detail');
+
+  if (!projectButton) return;
+
+  const title = projectButton.dataset.title || 'Project';
+
+  const description =
+    projectButton.dataset.description || 'Contact me to discuss this project.';
+
+  showProjectDetails(title, description);
+
+});
+
+
+// Close popup button.
+if (dialogClose && detailDialog) {
+
+  dialogClose.addEventListener('click', () => {
+
+    if (typeof detailDialog.close === 'function') {
+      detailDialog.close();
+    } else {
+      detailDialog.removeAttribute('open');
+    }
+
+  });
+
+}
+
+
+// Close popup when clicking outside the content.
+if (detailDialog) {
+
+  detailDialog.addEventListener('click', event => {
+
+    if (event.target === detailDialog) {
+
+      detailDialog.close();
+
+    }
+
+  });
+
+}
+
+
+/* =============== WHATSAPP LINKS =============== */
+
+// Every direct WhatsApp link uses the same correct number.
+document.querySelectorAll('a[href*="wa.me"]').forEach(link => {
+
+  link.href = whatsappLink();
+
+  link.target = '_blank';
+
+  link.rel = 'noopener';
+
+});
+
+
+/* =============== WHATSAPP CONTACT FORM =============== */
+
+const contactForm = document.getElementById('contactForm');
+const formMessage = document.getElementById('formMsg');
+
+if (contactForm) {
+
+  contactForm.addEventListener('submit', event => {
+
+    event.preventDefault();
+
+    const formData = new FormData(contactForm);
+
+    const name = String(
+      formData.get('name') || ''
+    ).trim();
+
+    const business = String(
+      formData.get('business') || ''
+    ).trim();
+
+    const service = String(
+      formData.get('service') || ''
+    ).trim();
+
+    const message = String(
+      formData.get('message') || ''
+    ).trim();
+
+
+    const fields = [
+      contactForm.elements.name,
+      contactForm.elements.business,
+      contactForm.elements.service,
+      contactForm.elements.message
+    ];
+
+    const values = [
+      name,
+      business,
+      service,
+      message
+    ];
+
+
+    let firstInvalid = null;
+
+
+    // Validate all fields.
+    fields.forEach((field, index) => {
+
+      const invalid = values[index].length === 0;
+
+      field.setAttribute(
+        'aria-invalid',
+        String(invalid)
+      );
+
+      if (invalid && !firstInvalid) {
+        firstInvalid = field;
+      }
+
+    });
+
+
+    if (firstInvalid) {
+
+      if (formMessage) {
+        formMessage.textContent =
+          'Please complete all fields before continuing.';
+      }
+
+      firstInvalid.focus();
+
+      return;
+
+    }
+
+
+    // Prepare WhatsApp message.
+    const preparedMessage = `
+
+Hello Umer Qureshi!
+
+I would like to discuss your digital marketing services.
+
+Name: ${name}
+
+Business / Product: ${business}
+
+Required Service: ${service}
+
+Message: ${message}
+
+Thank you.
+
+`;
+
+
+    const destination = whatsappLink(preparedMessage);
+
+
+    if (formMessage) {
+
+      formMessage.textContent =
+        'Opening WhatsApp. Review your message and press Send.';
+
+    }
+
+
+    // Open WhatsApp in a new tab.
+    const newWindow = window.open(
+      destination,
+      '_blank',
+      'noopener,noreferrer'
+    );
+
+
+    // Fallback in case the browser blocks new tabs.
+    if (!newWindow) {
+      window.location.href = destination;
+    }
+
+  });
+
+}
+
+
+/* =============== TYPEWRITER EFFECT =============== */
+
+const roles = [
+  'TikTok Ads',
+  'Meta Advertising',
+  'Shopify Solutions',
+  'Social Media Management',
+  'Product Sales Campaigns',
+  'E-Commerce Marketing'
+];
+
+const typedElement = document.getElementById('typed');
+
+
+if (typedElement) {
+
+  const reduceMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+
+
+  if (reduceMotion) {
+
+    typedElement.textContent = roles[0];
+
+  } else {
+
+    let roleIndex = 0;
+    let characterIndex = 0;
+    let deleting = false;
+
+
+    function typeNext() {
+
+      const currentRole = roles[roleIndex];
+
+      characterIndex += deleting ? -1 : 1;
+
+      typedElement.textContent =
+        currentRole.slice(0, characterIndex);
+
+
+      let delay = deleting ? 35 : 75;
+
+
+      if (
+        !deleting &&
+        characterIndex === currentRole.length
+      ) {
+
+        deleting = true;
+
+        delay = 1300;
+
+      } else if (
+        deleting &&
+        characterIndex === 0
+      ) {
+
+        deleting = false;
+
+        roleIndex = (roleIndex + 1) % roles.length;
+
+        delay = 350;
+
+      }
+
+
+      window.setTimeout(typeNext, delay);
+
+    }
+
+
+    typeNext();
+
+  }
+
+}
+
+
+/* =============== FOOTER YEAR =============== */
+
+const yearElement = document.getElementById('year');
+
+if (yearElement) {
+  yearElement.textContent = new Date().getFullYear();
+}
+
+
+/* =============== LUCIDE ICONS =============== */
+
+function refreshIcons() {
+
+  if (
+    window.lucide &&
+    typeof window.lucide.createIcons === 'function'
+  ) {
+
+    window.lucide.createIcons();
+
+  }
+
+}
+
+
+// Initial icon loading.
+refreshIcons();
+
+
+/* =============== FINAL INITIALIZATION =============== */
+
+// Confirm all visible sections have their normal display.
+// Content exists directly in HTML and does not depend on JavaScript.
+
+console.log(
+  'UMER QURESHI Social E-Commerce Portfolio loaded successfully.'
+);
